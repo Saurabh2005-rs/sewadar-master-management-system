@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Master Directory{% endblock %}{% block page_title %}Master Sewadar Directory{% endblock %}
+{% block content %}
+<div class="panel mb-3">
+<form class="row g-2 align-items-end" method="get">
+  <div class="col-lg-3"><label class="form-label">Global Search</label><input class="form-control" name="search" value="{{ args.get('search','') }}" placeholder="GR, name or area"></div>
+  <div class="col-lg-2"><label class="form-label">Area</label><select class="form-select" name="area"><option value="">All Areas</option>{% for v in options.areas %}<option {{ 'selected' if args.get('area')==v }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="col-lg-2"><label class="form-label">Department</label><select class="form-select" name="department"><option value="">All Departments</option>{% for v in options.departments %}<option {{ 'selected' if args.get('department')==v }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="col-lg-2"><label class="form-label">Sub Department</label><select class="form-select" name="sub_department"><option value="">All</option>{% for v in options.sub_departments %}<option {{ 'selected' if args.get('sub_department')==v }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="col-md-1"><label class="form-label">Gender</label><select class="form-select" name="gender"><option value="">All</option><option {{ 'selected' if args.get('gender')=='Male' }}>Male</option><option {{ 'selected' if args.get('gender')=='Female' }}>Female</option></select></div>
+  <div class="col-md-1"><label class="form-label">Jatha</label><select class="form-select" name="jatha"><option value="">All</option>{% for v in options.jathas %}<option {{ 'selected' if args.get('jatha')==v }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="col-md-1"><label class="form-label">Role</label><select class="form-select" name="role"><option value="">All</option>{% for v in ['Group Leader','Incharge','HOD','NA'] %}<option {{ 'selected' if args.get('role')==v }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="form-label">Per Page</label><select class="form-select" name="per_page"><option>25</option><option {{ 'selected' if args.get('per_page')=='50' }}>50</option><option {{ 'selected' if args.get('per_page')=='100' }}>100</option><option {{ 'selected' if args.get('per_page')=='All' }}>All</option></select></div>
+  <div class="col-md-2"><button class="btn btn-maroon w-100">Apply Filters</button></div>
+</form></div>
+<div class="panel">
+<div class="table-toolbar"><strong>{{ pagination.total }} records found</strong><div>
+{% if is_admin %}<a class="btn btn-sm btn-maroon" href="{{ url_for('add_sewadar') }}"><i class="bi bi-plus"></i> Add Sewadar</a>{% endif %}
+<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('export_master', **request.args) }}"><i class="bi bi-file-earmark-excel"></i> Export Filtered</a>
+{% if is_admin %}<form method="post" action="{{ url_for('create_saved_print_list') }}" class="d-inline"><input type="hidden" name="name" value="Filtered Sewadar List"><input type="hidden" name="category" value="Filtered"><input type="hidden" name="department" value="{{ args.get('department','') }}"><input type="hidden" name="sub_department" value="{{ args.get('sub_department','') }}"><input type="hidden" name="area" value="{{ args.get('area','') }}"><input type="hidden" name="gender" value="{{ args.get('gender','') }}"><input type="hidden" name="role" value="{{ args.get('role','') }}"><input type="hidden" name="orientation" value="landscape"><button class="btn btn-sm btn-maroon">Save This List</button></form>{% endif %}
+<button class="btn btn-sm btn-outline-secondary" onclick="openPrint()"><i class="bi bi-printer"></i> Print</button>
+</div></div>
+<div class="table-responsive"><table class="table table-hover align-middle">
+<thead><tr><th>S.No.</th><th>GR Number</th><th>Name</th><th>Age</th><th>Gender</th><th>Mobile</th><th>Area</th><th>Satsang Point</th><th>Department</th><th>Sub Department</th><th>Jatha</th><th>Incharge Role</th><th></th></tr></thead>
+<tbody>{% for r in records %}<tr><td>{{ loop.index + ((pagination.page-1)*pagination.per_page) }}</td><td>{{ r.gr_no }}</td><td><a href="{{ url_for('sewadar_detail', id=r.id) }}">{{ r.name }}</a></td><td>{{ r.age or '' }}</td><td>{{ r.gender or '' }}</td><td>{{ mask_mobile(r.mobile) }}</td><td>{{ r.area or '' }}</td><td>{{ r.satsang_point or '' }}</td><td>{{ r.working_department or '' }}</td><td>{{ r.sub_department or '' }}</td><td>{{ r.jatha or '' }}</td><td>{{ r.incharge_role or 'NA' }}</td><td>{% if is_admin %}<a class="btn btn-sm btn-link" href="{{ url_for('edit_sewadar', id=r.id) }}"><i class="bi bi-pencil"></i></a>{% endif %}</td></tr>{% else %}<tr><td colspan="13" class="text-center py-4">No records found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if pagination.pages>1 %}<nav><ul class="pagination pagination-sm mb-0">{% for p in pagination.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}{% if p %}<li class="page-item {{ 'active' if p==pagination.page }}"><a class="page-link" href="{{ url_for('master_data', page=p, search=args.get('search',''), gr=args.get('gr',''), name=args.get('name',''), area=args.get('area',''), department=args.get('department',''), sub_department=args.get('sub_department',''), gender=args.get('gender',''), jatha=args.get('jatha',''), role=args.get('role',''), per_page=args.get('per_page','25')) }}">{{ p }}</a></li>{% else %}<li class="page-item disabled"><span class="page-link">...</span></li>{% endif %}{% endfor %}</ul></nav>{% endif %}
+</div>
+<script>function openPrint(){const u=new URL('{{ url_for("print_preview") }}',location.origin);u.search=new URLSearchParams(location.search).toString();window.open(u,'_blank')}</script>
+{% endblock %}

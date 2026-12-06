@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Saved Print List{% endblock %}
+{% block page_title %}Saved Print List{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="table-toolbar"><div><h4>{{ saved.name }}</h4><span class="text-muted">{{ saved.category }} · {{ records|length }} exact snapshot records · {{ saved.saved_at.strftime('%d-%m-%Y %H:%M') }}</span></div><div><a class="btn btn-outline-secondary" href="{{ url_for('saved_print_excel', id=saved.id) }}">Download Excel</a><a class="btn btn-maroon" href="{{ url_for('saved_print_again', id=saved.id, orientation=saved.orientation) }}" target="_blank">Print Again</a></div></div>
+  <div class="table-responsive"><table class="table table-hover"><thead><tr><th>S.No.</th><th>GR Number</th><th>Name</th><th>Age</th><th>Gender</th><th>Area</th><th>Department</th><th>Sub Department</th></tr></thead><tbody>{% for r in records %}<tr><td>{{ r.serial_number }}</td><td>{{ r.gr_no }}</td><td>{{ r.name }}</td><td>{{ r.age or '' }}</td><td>{{ r.gender or '' }}</td><td>{{ r.area or '' }}</td><td>{{ r.working_department or '' }}</td><td>{{ r.sub_department or '' }}</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

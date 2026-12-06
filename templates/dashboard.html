@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block page_title %}Management Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  {% set cards=[('Total Sewadars',total,'people','maroon'),('Male',male,'gender-male','blue'),('Female',female,'gender-female','pink'),('Areas',areas,'geo-alt','green'),('Working Departments',departments,'diagram-3','orange'),('Group Leaders',group_leaders,'person-badge','purple'),('Incharges',incharges,'person-check','teal'),('HODs',hods,'award','dark')] %}
+  {% for label,value,icon,color in cards %}<div class="col-xl-3 col-md-4 col-sm-6"><div class="metric-card"><div class="metric-icon {{ color }}"><i class="bi bi-{{ icon }}"></i></div><div><div class="metric-value">{{ "{:,}".format(value) }}</div><div class="metric-label">{{ label }}</div></div></div></div>{% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="panel"><h5>Area-wise Distribution</h5><canvas id="areaChart"></canvas></div></div>
+  <div class="col-lg-6"><div class="panel"><h5>Male / Female Distribution</h5><canvas id="genderChart"></canvas></div></div>
+  <div class="col-lg-6"><div class="panel"><h5>Department-wise Distribution</h5><canvas id="departmentChart"></canvas></div></div>
+  <div class="col-lg-6"><div class="panel"><h5>Sub-department Distribution</h5><canvas id="subChart"></canvas></div></div>
+</div>
+<script>
+const chartRows=(rows)=>({labels:rows.map(r=>r[0]||'NA'),values:rows.map(r=>r[1])});
+const area=chartRows({{ area_rows|list|tojson }}), dept=chartRows({{ department_rows|list|tojson }}), sub=chartRows({{ sub_rows|list|tojson }}), gender=chartRows({{ gender_rows|list|tojson }});
+new Chart(document.getElementById('areaChart'),{type:'bar',data:{labels:area.labels,datasets:[{data:area.values,backgroundColor:'#7a1f1f'}]},options:{plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('departmentChart'),{type:'bar',data:{labels:dept.labels,datasets:[{data:dept.values,backgroundColor:'#b85c5c'}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('subChart'),{type:'bar',data:{labels:sub.labels,datasets:[{data:sub.values,backgroundColor:'#8c6a54'}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('genderChart'),{type:'doughnut',data:{labels:gender.labels,datasets:[{data:gender.values,backgroundColor:['#3b82b8','#d97a93']}]},options:{plugins:{legend:{position:'bottom'}}}});
+</script>
+{% endblock %}

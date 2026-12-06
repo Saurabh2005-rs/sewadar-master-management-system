@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <style>
+    @page landscape-page {
+      size: A4 landscape;
+      margin: 1.9cm 1.8cm 1.9cm 1.8cm;
+      @top-center { content: none; }
+      @bottom-left { content: "Sewadar Master Data"; font-size: 8pt; }
+      @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; }
+    }
+    @page portrait-page {
+      size: A4 portrait;
+      margin: 1.9cm 1.8cm 1.9cm 1.8cm;
+      @top-center { content: none; }
+      @bottom-left { content: "Sewadar Master Data"; font-size: 8pt; }
+      @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; }
+    }
+    body { margin: 0; font-family: Arial, sans-serif; color: #222; background: #eee; }
+    .print-sheet { width: 277mm; min-height: 185mm; margin: 12px auto; padding: 8mm 9mm; background: #fff; box-sizing: border-box; box-shadow: 0 2px 10px #bbb; }
+    .print-sheet.portrait { width: 176.4mm; min-height: 277mm; }
+    .print-header { text-align: center; border-bottom: 1.5pt solid #7a1f1f; margin-bottom: 4mm; padding-bottom: 2mm; }
+    .print-header h1 { margin: 0; color: #7a1f1f; font-size: 15pt; line-height: 1.15; }
+    .print-header h2 { margin: 1mm 0 0; font-size: 10.5pt; line-height: 1.15; }
+    .print-header .filter-line { margin-top: 1mm; font-size: 8.5pt; font-weight: normal; }
+    .print-meta { display: flex; justify-content: space-between; margin: 0 0 2mm; font-size: 8.5pt; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; }
+    th, td { border: 0.5pt solid #777; padding: 1.2mm 1.2mm; line-height: 1.05; overflow-wrap: normal; word-break: normal; vertical-align: middle; }
+    th { background: #7a1f1f !important; color: #fff; font-weight: bold; text-align: center; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    tbody tr:nth-child(even) { background: #f5f5f5; }
+    .screen-tools { position: fixed; right: 14px; top: 14px; z-index: 20; background: #fff; border: 1px solid #ddd; padding: 8px; box-shadow: 0 2px 8px #999; }
+    .screen-tools select, .screen-tools button { margin: 3px; }
+    @media print {
+      body { background: #fff; }
+      .print-sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+      .screen-tools { display: none; }
+      {{ '@page { size: A4 landscape; margin: 1.9cm 1.8cm 1.9cm 1.8cm; }' if orientation == 'landscape' else '@page { size: A4 portrait; margin: 1.9cm 1.8cm 1.9cm 1.8cm; }' }}
+      thead { display: table-header-group; }
+      tfoot { display: table-footer-group; }
+      tr { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-tools">
+    <select id="orient">
+      <option value="portrait" {{ 'selected' if orientation == 'portrait' }}>A4 Portrait</option>
+      <option value="landscape" {{ 'selected' if orientation == 'landscape' }}>A4 Landscape</option>
+    </select>
+    <button onclick="window.print()">Print / Export PDF</button>
+  </div>
+  <main class="print-sheet {{ 'portrait' if orientation == 'portrait' else '' }}">
+    <div class="print-header">
+      <h1>SEWADAR MASTER DATA MANAGEMENT</h1>
+      <h2>{{ title }}</h2>
+      {% if filter_text %}<div class="filter-line">{{ filter_text }}</div>{% endif %}
+    </div>
+    <div class="print-meta">
+      <strong>Printing Date: {{ now.strftime('%d-%m-%Y') }}</strong>
+      <strong>Total Records: {{ records|length }}</strong>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:7%">S.No.</th>
+          <th style="width:10%">GR No.</th>
+          <th style="width:24%">Name</th>
+          <th style="width:7%">Age</th>
+          <th style="width:9%">Gender</th>
+          {% if orientation == 'landscape' %}
+          <th style="width:13%">Area</th>
+          <th style="width:13%">Department</th>
+          <th style="width:16%">Sub Department</th>
+          <th style="width:11%">Jatha</th>
+          <th style="width:9%">Role</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ r.gr_no }}</td>
+          <td>{{ r.name }}</td>
+          <td>{{ r.age or '' }}</td>
+          <td>{{ r.gender or '' }}</td>
+          {% if orientation == 'landscape' %}
+          <td>{{ r.area or '' }}</td>
+          <td>{{ r.working_department or '' }}</td>
+          <td>{{ r.sub_department or '' }}</td>
+          <td>{{ r.jatha or '' }}</td>
+          <td>{{ r.incharge_role or 'NA' }}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+  <script>
+    document.getElementById('orient').onchange = function () {
+      const u = new URL(location.href);
+      u.searchParams.set('orientation', this.value);
+      location.href = u;
+    };
+  </script>
+</body>
+</html>

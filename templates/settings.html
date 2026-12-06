@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Database Management{% endblock %}
+{% block page_title %}Database & Settings{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="panel">
+      <h4>Database Status</h4>
+      <table class="table">
+        <tr><th>Total database records</th><td>{{ db_count }}</td></tr>
+        <tr><th>Latest Excel import</th><td>{{ latest_import.filename if latest_import else '-' }}</td></tr>
+        <tr><th>Latest import date</th><td>{{ latest_import.imported_at.strftime('%d-%m-%Y %H:%M') if latest_import else '-' }}</td></tr>
+        <tr><th>Latest Excel export</th><td>{{ latest_export.filename if latest_export else '-' }}</td></tr>
+        <tr><th>Latest export date</th><td>{{ latest_export.exported_at.strftime('%d-%m-%Y %H:%M') if latest_export else '-' }}</td></tr>
+        <tr><th>Total saved lists</th><td>{{ saved_lists|length }}</td></tr>
+        <tr><th>Latest saved print list</th><td>{{ latest_saved.name if latest_saved else '-' }}</td></tr>
+        <tr><th>Latest database backup</th><td>{{ latest_backup[1].strftime('%d-%m-%Y %H:%M') if latest_backup else '-' }}</td></tr>
+        <tr><th>Excel source</th><td>{{ excel_source }}</td></tr>
+        <tr><th>Excel available</th><td>{{ 'Yes' if excel_exists else 'No' }}</td></tr>
+      </table>
+      <a class="btn btn-outline-secondary" href="{{ url_for('database_verify') }}">Verify Excel vs Database</a>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <h4>Excel Import / Update</h4>
+      <form method="post" action="{{ url_for('database_import') }}" enctype="multipart/form-data">
+        <label class="form-label">Upload an Excel file (optional)</label>
+        <input class="form-control mb-3" type="file" name="excel_file" accept=".xlsx">
+        <button class="btn btn-maroon">Import / Update</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <h4>Database Backup</h4>
+      <p>Download a complete SQLite database backup.</p>
+      <a class="btn btn-outline-secondary" href="{{ url_for('database_backup') }}">Download Backup</a>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <h4>Database Restore</h4>
+      <form method="post" action="{{ url_for('database_restore') }}" enctype="multipart/form-data">
+        <input class="form-control mb-3" type="file" name="database_file" accept=".db">
+        <button class="btn btn-danger">Restore Database</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-3">
+  <h4>EXCEL IMPORT / UPDATE HISTORY</h4>
+  {% if latest_import %}
+  <div class="alert alert-light border"><strong>Latest:</strong> {{ latest_import.filename }} · {{ latest_import.imported_at.strftime('%d-%m-%Y %H:%M') }} · {{ latest_import.records_imported }} imported · {{ latest_import.records_updated }} updated · {{ latest_import.duplicate_records }} duplicates · {{ latest_import.total_database_records }} database records · {{ latest_import.status }}</div>
+  {% endif %}
+  <div class="table-responsive"><table class="table table-sm">
+    <thead><tr><th>Excel filename</th><th>Upload date/time</th><th>Imported</th><th>Updated</th><th>Duplicates</th><th>Total DB</th><th>Status</th></tr></thead>
+    <tbody>{% for item in import_history %}<tr><td>{{ item.filename }}</td><td>{{ item.imported_at.strftime('%d-%m-%Y %H:%M') }}</td><td>{{ item.records_imported }}</td><td>{{ item.records_updated }}</td><td>{{ item.duplicate_records }}</td><td>{{ item.total_database_records }}</td><td>{{ item.status }}</td></tr>{% else %}<tr><td colspan="7">No import history.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+
+<div class="panel mt-3">
+  <h4>SAVED EXCEL &amp; PRINT HISTORY</h4>
+  <div class="table-responsive"><table class="table table-sm">
+    <thead><tr><th>Saved List Name</th><th>Category</th><th>Records</th><th>Saved Date</th><th>Actions</th></tr></thead>
+    <tbody>{% for item in saved_lists %}<tr><td>{{ item.name }}</td><td>{{ item.category }}</td><td>{{ item.total_records }}</td><td>{{ item.saved_at.strftime('%d-%m-%Y %H:%M') }}</td><td><a class="btn btn-sm btn-link" href="{{ url_for('saved_print_view', id=item.id) }}">View</a><a class="btn btn-sm btn-link" href="{{ url_for('saved_print_excel', id=item.id) }}">Download Excel</a><a class="btn btn-sm btn-link" href="{{ url_for('saved_print_again', id=item.id, orientation=item.orientation) }}" target="_blank">Print Again</a><form method="post" action="{{ url_for('delete_saved_print_list', id=item.id) }}" class="d-inline" onsubmit="return confirm('Delete this saved list and its snapshot?')"><button class="btn btn-sm btn-link text-danger">Delete</button></form></td></tr>{% else %}<tr><td colspan="5">No saved print lists.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+
+<div class="panel mt-3">
+  <h4>EXCEL EXPORT HISTORY</h4>
+  <div class="table-responsive"><table class="table table-sm">
+    <thead><tr><th>Filename</th><th>Category</th><th>Records</th><th>Export date</th></tr></thead>
+    <tbody>{% for item in export_history %}<tr><td>{{ item.filename }}</td><td>{{ item.category }}</td><td>{{ item.total_records }}</td><td>{{ item.exported_at.strftime('%d-%m-%Y %H:%M') }}</td></tr>{% else %}<tr><td colspan="4">No export history.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

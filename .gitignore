@@ -1,0 +1,39 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Sensitive and generated application data
+*.db
+*.sqlite
+*.sqlite3
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.pdf
+exports/
+uploads/
+backups/
+data/
+saved_snapshots/
+
+# IDE and operating-system files
+.vscode/
+.idea/
+*.log
+*.tmp
+*.swp
+Thumbs.db
+.DS_Store
